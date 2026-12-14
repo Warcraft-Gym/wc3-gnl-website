@@ -53,7 +53,7 @@ export interface RawSeason {
   /** Common event phase, e.g. "signups_open" | "running" | "finished". */
   phase?: string;
   /** The season's map pool; `image` is the picture url the backend serves. */
-  maps?: { name: string; image?: string | null }[];
+  maps?: { name: string; shortname?: string | null; image?: string | null }[];
 }
 /** One race of the backend ladder summary. */
 export interface RawRaceMmr {

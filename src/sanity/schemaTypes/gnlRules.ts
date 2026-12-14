@@ -38,6 +38,15 @@ export const gnlRules = defineType({
       of: [
         defineArrayMember({ type: "block" }),
         defineArrayMember({
+          type: "object",
+          name: "gnlMapPool",
+          title: "Season map pool",
+          description: "The maps of the newest season, with pictures, read from the GNL app.",
+          // Sanity wants one field on an object; nothing here needs editing
+          fields: [defineField({ name: "note", type: "string", hidden: true })],
+          preview: { prepare: () => ({ title: "Season map pool (from the GNL app)" }) },
+        }),
+        defineArrayMember({
           type: "image",
           fields: [
             defineField({

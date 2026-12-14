@@ -17,6 +17,7 @@ import { GuideRoutePart } from "@/components/learn/GuideRoutePart";
 import { GuideRouteCard, GuideRouteList } from "@/components/learn/GuideRouteList";
 import { RouteStepKey } from "@/components/learn/RouteStepKey";
 import type { CreepRoute, RouteStop } from "@/lib/creep-routes/types";
+import { SeasonMapPool } from "@/components/league/SeasonMapPool";
 
 
 type GuideRouteValue = { map: string; stops: RouteStop[] };
@@ -40,6 +41,7 @@ function guideRoute({ map, stops }: GuideRouteValue, fullMap: boolean) {
 const components: PortableTextComponents = {
   types: {
     routeStepKey: () => <RouteStepKey />,
+    gnlMapPool: () => <SeasonMapPool />,
     // Stray inline nodes the HTML converter can emit at block level, render
     // their text so no content is lost (and silence the console warning).
     span: ({ value }) => <>{(value as { text?: string })?.text ?? ""}</>,
