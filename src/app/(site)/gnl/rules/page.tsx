@@ -26,7 +26,7 @@ export default async function RulesPage() {
   return (
     <>
       <PageHeader
-        kicker="GNL 18 · How it works"
+        kicker="GNL · How it works"
         title="Rules & Format"
         lead="The short version of how a GNL season runs, start to finish."
       />

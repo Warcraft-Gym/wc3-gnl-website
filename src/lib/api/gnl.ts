@@ -89,16 +89,21 @@ async function fetchSeasonRaw(seasonNumber?: number): Promise<RawSeason> {
 /** Phases a season shows in: its teams are drafted and a series has started, or it is closed. */
 const SHOWN_PHASES = new Set(["running", "finished"]);
 
-/** Every published GNL event that is running or finished. */
-async function fetchShownSeasonsRaw(): Promise<RawSeason[]> {
+/** Every published GNL event, in any phase. */
+async function fetchPublishedSeasonsRaw(): Promise<RawSeason[]> {
   // The backend edge caches both reads an hour, so a shorter timer only rewrites the cache
   const leagues = await apiGet<RawLeague[]>("/leagues", { revalidate: 3600 });
   const league = leagues.find((row) => row.kind === "gnl");
   if (!league) throw new Error("The GNL league is not configured.");
-  const events = await apiGet<RawSeason[]>("/events", {
+  return apiGet<RawSeason[]>("/events", {
     revalidate: 3600,
     query: { league_id: league.id, published: "true" },
   });
+}
+
+/** Every published GNL event that is running or finished. */
+async function fetchShownSeasonsRaw(): Promise<RawSeason[]> {
+  const events = await fetchPublishedSeasonsRaw();
   const shown = events.filter((event) => SHOWN_PHASES.has(event.phase ?? ""));
   if (!shown.length) throw new Error("The GNL has no running or finished event.");
   return shown;
@@ -123,6 +128,17 @@ export async function getSeason(seasonNumber?: number): Promise<Season | undefin
   const seasons = await getSeasons();
   if (seasonNumber == null) return seasons[0];
   return seasons.find((s) => s.number === seasonNumber);
+}
+
+/** The map pool of the newest published season, signups and check-in
+ *  included: the rules describe the season players are about to play, not
+ *  only one already running. Empty when the API cannot answer. */
+export async function getMapPool(): Promise<NonNullable<RawSeason["maps"]>> {
+  try {
+    return pickActiveSeason(await fetchPublishedSeasonsRaw())?.maps ?? [];
+  } catch {
+    return [];
+  }
 }
 
 /** The newest season; kept for the home page and the sitemap. */
