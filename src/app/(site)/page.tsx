@@ -11,7 +11,7 @@ import { GnlSection } from "@/components/home/GnlSection";
 import { BuildRow, FeaturedBuild } from "@/components/builds/BuildRow";
 import { getBuilds } from "@/lib/builds/builds";
 import { OVERLAY_BETA_LIVE } from "@/lib/flags";
-import { getActiveSeason, getTeams } from "@/lib/api/gnl";
+import { getActiveSeason, getTeams, getUpcomingSeason } from "@/lib/api/gnl";
 import { getLatestPosts } from "@/lib/content";
 import { getDiscordCommunity } from "@/lib/discord";
 import { DISCORD_URL } from "@/lib/links";
@@ -23,13 +23,14 @@ import { DiscordIcon } from "@/components/ui/DiscordIcon";
  * hero → learn by race → build orders → community & fun →
  * news → the GNL (one compact section) → CTA. */
 export default async function HomePage() {
-  const [season, teamData, posts, community, builds] =
+  const [season, teamData, posts, community, builds, upcoming] =
     await Promise.all([
       getActiveSeason(),
       getTeams(),
       getLatestPosts(3),
       getDiscordCommunity(),
       getBuilds(),
+      getUpcomingSeason(),
     ]);
 
   const featuredBuild = builds.find((b) => b.featured) ?? builds[0];
@@ -37,7 +38,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero />
+      <Hero signup={upcoming} />
 
       <Rivets />
 
@@ -139,7 +140,7 @@ export default async function HomePage() {
           className="[mask-image:linear-gradient(90deg,transparent_0%,rgba(0,0,0,.5)_45%,black_100%)] opacity-55"
         />
         <Container className="relative z-10 py-[var(--wg-space-section)]">
-          <GnlSection season={season} teams={teamData.teams} />
+          <GnlSection season={season} teams={teamData.teams} upcoming={upcoming} />
         </Container>
       </section>
 

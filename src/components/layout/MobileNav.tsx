@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { DiscordIcon } from "@/components/ui/DiscordIcon";
 import { DISCORD_URL } from "@/lib/links";
 
-export function MobileNav() {
+export function MobileNav({ signup }: { signup: boolean }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
@@ -99,7 +99,12 @@ export function MobileNav() {
               </Link>
             ))}
 
-            <ButtonLink href={DISCORD_URL} variant="discord" size="lg" className="mt-5" target="_blank" rel="noreferrer" onClick={close}>
+            {signup ? (
+              <ButtonLink href="/signup" size="lg" className="mt-5" onClick={close}>
+                GNL sign up
+              </ButtonLink>
+            ) : null}
+            <ButtonLink href={DISCORD_URL} variant="discord" size="lg" className={signup ? "mt-3" : "mt-5"} target="_blank" rel="noreferrer" onClick={close}>
               <DiscordIcon size={20} /> Join Discord
             </ButtonLink>
           </nav>

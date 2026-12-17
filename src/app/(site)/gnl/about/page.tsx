@@ -99,6 +99,9 @@ export default function AboutPage() {
           <ButtonLink href={DISCORD_URL} variant="discord" size="lg">
             <DiscordIcon size={22} /> Join the Discord
           </ButtonLink>
+          <ButtonLink href="/signup" size="lg">
+            Sign up
+          </ButtonLink>
           <ButtonLink href="/gnl/rules" size="lg">
             Read the full rules
           </ButtonLink>

@@ -58,6 +58,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/tools/training-grounds", 0.6, "monthly"),
     page("/gnl/about", 0.7, "monthly"),
     page("/gnl/rules", 0.5, "monthly"),
+    page("/signup", 0.7, "weekly"),
     page("/gnl/schedule", 0.8, "daily"),
     page("/gnl/standings", 0.8, "daily"),
     page("/gnl/teams", 0.7, "weekly"),
