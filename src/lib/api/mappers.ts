@@ -52,6 +52,8 @@ export interface RawSeason {
   league_short_name?: string;
   /** Common event phase, e.g. "signups_open" | "running" | "finished". */
   phase?: string;
+  /** Off: a signup is only a request an admin may grant. */
+  signups_open?: boolean;
   /** The season's map pool; `image` is the picture url the backend serves. */
   maps?: { name: string; shortname?: string | null; image?: string | null }[];
 }

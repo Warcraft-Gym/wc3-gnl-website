@@ -121,7 +121,6 @@ export const LEGACY_REDIRECTS: LegacyRedirect[] = [
   { source: "/new-returning-players-guide-to-warcraft-iii", destination: "/learn/new-players", permanent: true },
   { source: "/news", destination: "/blog", permanent: true },
   { source: "/replays-of-the-month", destination: "/blog", permanent: true },
-  { source: "/signup", destination: "/gnl/about", permanent: true },
   { source: "/tag/back2warcraft", destination: "/blog", permanent: true },
   { source: "/tag/barren", destination: "/blog", permanent: true },
   { source: "/tag/beginner-friendly", destination: "/learn/new-players", permanent: true },

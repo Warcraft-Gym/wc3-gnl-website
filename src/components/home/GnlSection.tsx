@@ -1,5 +1,6 @@
 import { Swords, GraduationCap, Users2, Trophy } from "lucide-react";
 import type { Season, Team } from "@/lib/api/types";
+import type { UpcomingSeason } from "@/lib/api/gnl";
 import { TeamMedallions } from "@/components/home/TeamMedallions";
 import { ButtonLink } from "@/components/ui/Button";
 
@@ -28,10 +29,12 @@ const PILLARS = [
 
 /** The league as a pitch: what it is, why to join, the crests, and the way
  *  in. Standings and schedules live on the GNL pages themselves. */
-export function GnlSection({ season, teams }: { season: Season; teams: Team[] }) {
-  const status = season.isActive
-    ? `${season.shortName} in progress, week ${season.currentWeek} of ${season.totalWeeks}`
-    : `${season.shortName} complete, next season soon`;
+export function GnlSection({ season, teams, upcoming }: { season: Season; teams: Team[]; upcoming: UpcomingSeason | null }) {
+  const status = upcoming
+    ? `${upcoming.name} ${upcoming.signupsOpen ? "sign-ups are open" : "is coming"}${upcoming.startDate ? `, starts ${new Date(upcoming.startDate).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}` : ""}`
+    : season.isActive
+      ? `${season.shortName} in progress, week ${season.currentWeek} of ${season.totalWeeks}`
+      : `${season.shortName} complete, next season soon`;
 
   return (
     <div>
@@ -65,12 +68,20 @@ export function GnlSection({ season, teams }: { season: Season; teams: Team[] })
       </div>
 
       <div className="mt-10 flex flex-wrap justify-center gap-3">
-        <ButtonLink href="/gnl/about" size="lg">
+        {upcoming ? (
+          <ButtonLink href="/signup" size="lg">
+            Sign up for {upcoming.name}
+          </ButtonLink>
+        ) : null}
+        <ButtonLink href="/gnl/about" size="lg" variant={upcoming ? "outline" : "primary"}>
           About the league
         </ButtonLink>
-        <ButtonLink href="/gnl/schedule" size="lg">
-          Follow {season.shortName}
-        </ButtonLink>
+        {/* A season not yet started has no schedule to follow */}
+        {upcoming ? null : (
+          <ButtonLink href="/gnl/schedule" size="lg">
+            Follow {season.shortName}
+          </ButtonLink>
+        )}
       </div>
     </div>
   );

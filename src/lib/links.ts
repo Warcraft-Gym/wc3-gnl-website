@@ -9,6 +9,6 @@ export const X_URL = "https://twitter.com/wc3gym";
 export const GITHUB_URL = "https://github.com/Warcraft-Gym";
 /** The player dashboard (availability, scheduling, results, fantasy) is a
  *  separate app. */
-export const DASHBOARD_URL = "https://wc3-gym-frontend.vercel.app";
+export const DASHBOARD_URL = "https://app.warcraft-gym.com";
 /** This site's source and issue tracker, for bug reports and suggestions. */
 export const GITHUB_ISSUES_URL = "https://github.com/Warcraft-Gym/wc3-gnl-website/issues";

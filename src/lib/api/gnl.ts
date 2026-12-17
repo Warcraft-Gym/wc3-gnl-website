@@ -2,6 +2,7 @@ import "server-only";
 
 import { ApiError, LIVE_REVALIDATE, apiGet, apiGetAll, withFallback } from "./client";
 import { slugify } from "@/lib/utils";
+import { DASHBOARD_URL } from "@/lib/links";
 import { slugMatch } from "@/lib/tags.mjs";
 import {
   FIXTURE_SEASON,
@@ -138,6 +139,36 @@ export async function getMapPool(): Promise<NonNullable<RawSeason["maps"]>> {
     return pickActiveSeason(await fetchPublishedSeasonsRaw())?.maps ?? [];
   } catch {
     return [];
+  }
+}
+
+/** The season players sign up for: the newest published one not yet started. */
+export type UpcomingSeason = {
+  name: string;
+  /** The app's signup page for this season. */
+  signupUrl: string;
+  startDate?: string;
+  endDate?: string | null;
+  weeks?: number;
+  /** Off: the app still takes the form, as a request an admin may grant. */
+  signupsOpen: boolean;
+};
+
+/** Null when every published season has started, or the API cannot answer. */
+export async function getUpcomingSeason(): Promise<UpcomingSeason | null> {
+  try {
+    const s = pickActiveSeason(await fetchPublishedSeasonsRaw());
+    if (!s || SHOWN_PHASES.has(s.phase ?? "")) return null;
+    return {
+      name: s.name,
+      signupUrl: `${DASHBOARD_URL}/signup`,
+      startDate: s.start_date,
+      endDate: s.end_date,
+      weeks: s.round_count ?? s.number_weeks,
+      signupsOpen: !!s.signups_open,
+    };
+  } catch {
+    return null;
   }
 }
 

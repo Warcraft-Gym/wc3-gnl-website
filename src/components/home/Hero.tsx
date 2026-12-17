@@ -3,11 +3,13 @@ import { Container } from "@/components/ui/Container";
 import { ButtonLink } from "@/components/ui/Button";
 import { KeyArt } from "@/components/ui/KeyArt";
 import { DISCORD_URL } from "@/lib/links";
+import type { UpcomingSeason } from "@/lib/api/gnl";
 
 /** Full-bleed, centred hero in the style of the official Reforged page:
  *  gold-foil title lockup → serif headline → grey kicker → gold CTA →
  *  small note. Painted atmosphere comes from `.keyart`. */
-export function Hero() {
+/** `signup` is the GNL season coming up, for its line and button; null shows neither. */
+export function Hero({ signup }: { signup: UpcomingSeason | null }) {
 
   return (
     <section className="keyart grain -mt-[var(--wg-header-h)] overflow-hidden">
@@ -54,6 +56,20 @@ export function Hero() {
             <DiscordIcon size={22} /> Join the Discord
           </ButtonLink>
         </div>
+        {signup ? (
+          <>
+            <p className="mt-8 max-w-md text-muted [text-shadow:0_2px_16px_rgba(0,0,0,.9)]">
+              GNL {signup.name}
+              {signup.startDate
+                ? ` starts ${new Date(signup.startDate).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}`
+                : " is coming"}
+              . Sign up now!
+            </p>
+            <ButtonLink href="/signup" variant="outline" size="lg" className="mt-4">
+              Sign up for {signup.name}
+            </ButtonLink>
+          </>
+        ) : null}
 
         <p className="mt-12 text-sm text-muted">
           Guides for every race · A league for every level
