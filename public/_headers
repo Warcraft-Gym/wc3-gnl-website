@@ -1,0 +1,30 @@
+# Headers on the Cloudflare copy of public/ (cloudflare/art/). Keep the times in step with next.config.ts.
+# No two rules that match one path set the same header: Cloudflare would join the two values with a comma.
+/*
+  Access-Control-Allow-Origin: *
+/wc3-icons/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/flags/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/achievementIcons/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/factions/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/map-icons/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/logo/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/keyart/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/graphics/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/tools/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/overlay/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/og/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/maps/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/team-logos/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

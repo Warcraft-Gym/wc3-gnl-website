@@ -1,4 +1,5 @@
 import { Trophy } from "lucide-react";
+import { art } from "@/lib/art.mjs";
 
 // The rule glyphs in public/achievementIcons, named after their rule id; copied from wc3-gym-frontend, keep the two in step
 const GLYPHS = new Set(
@@ -21,7 +22,7 @@ export function AchievementIcon({ id, picture, size = 20 }: { id: string; pictur
   const rule = id.split(":")[0];
   const glyph = GLYPHS.has(id) ? id : GLYPHS.has(rule) ? rule : null;
   // The glyph is a single currentColor path, so a mask paints it in the surrounding text color
-  const mask = `url(/achievementIcons/${glyph}.svg) center / contain no-repeat`;
+  const mask = `url(${art(`/achievementIcons/${glyph}.svg`)}) center / contain no-repeat`;
   const icon = glyph ? (
     <span aria-hidden className="inline-flex shrink-0 bg-current" style={{ width: size, height: size, mask, WebkitMask: mask }} />
   ) : (

@@ -97,6 +97,7 @@ Vercel (this app, Next.js)
 | `SANITY_API_WRITE_TOKEN` | Editor-scoped token, server-only; lets the submit form create drafts (build orders and creep routes both reuse this one token — no separate creep-routes credential). |
 | `SANITY_REVALIDATE_SECRET` | Shared secret for the Sanity webhook that hits `/api/revalidate`. |
 | `NEXT_PUBLIC_SITE_URL` | Override for the canonical origin (staging). Otherwise the origin is the project's production host on Vercel (`VERCEL_PROJECT_PRODUCTION_URL`, the custom domain once one is attached), falling back to `https://warcraft-gym.com`. Share cards and canonicals use it, so it must be a host that answers. |
+| `NEXT_PUBLIC_ART_ORIGIN` | Production only. The host of the Cloudflare copy of `public/` (`https://wc3-gym-art.wc3gym.workers.dev`): flags, race icons, game icons and the page textures load from there, where requests are free, instead of counting as Vercel CDN requests. Unset, they load from the site. Set it only once that host serves the files. |
 | `NEXT_PUBLIC_GA_ID` | Overrides the GA4 measurement id, for a staging property. The Gym's own id is a publishable default in `src/lib/analytics.ts` — it is in the page source of every page, so it is not a secret. Set it to an empty string to switch Google Analytics off. |
 | `NEXT_PUBLIC_GA_COOKIES` | `true` lets GA use cookies. **Leave unset.** GA runs in Consent Mode with storage denied, so it sets no cookies and needs no consent banner, which is what the privacy page says. Only turn it on together with a consent banner and a privacy-page update. |
 
@@ -159,6 +160,12 @@ above. Preview deployments work on fixtures with no secrets configured. In
 Vercel, set `warcraft-gym.com` as the production domain with `www` redirecting
 to the apex, and add the Sanity webhook described in
 [`docs/build-orders.md`](docs/build-orders.md) so edits appear instantly.
+
+The `Deploy art to Cloudflare` workflow uploads `public/` to the `wc3-gym-art`
+Worker (`cloudflare/art/`) on every push to `main` that touches it, with the
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets;
+`pnpm art:deploy` does the same by hand. A file the Worker does not have yet
+redirects to the site's own copy, so the two deploys may land in either order.
 
 ---
 

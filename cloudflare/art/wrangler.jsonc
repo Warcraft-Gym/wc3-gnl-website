@@ -1,0 +1,9 @@
+{
+  // The copy of public/ that production loads its plain art files from (NEXT_PUBLIC_ART_ORIGIN, src/lib/art.mjs).
+  // Requests for these files are free on Cloudflare; public/_headers sets their cache and CORS headers.
+  // Deploy: pnpm art:deploy (CI runs it on every push to main that touches public/).
+  "name": "wc3-gym-art",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "../../public" }
+}

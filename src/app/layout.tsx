@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import type { CSSProperties } from "react";
 import { Cinzel, Lato, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
@@ -8,6 +9,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import { OPEN_GRAPH_DEFAULTS, TWITTER_DEFAULTS } from "@/lib/share-metadata.mjs";
+import { art } from "@/lib/art.mjs";
 
 // Cinzel is the closest open face to Friz Quadrata (the Warcraft display
 // type); Lato is what the official site uses for body copy.
@@ -84,6 +86,12 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
+/** The two textures `globals.css` paints on every page, from the art host (CSS cannot read env vars). */
+const ART_BACKGROUNDS = {
+  "--art-leather": `url(${art("/keyart/leather_bg.webp")})`,
+  "--art-rivets": `url(${art("/keyart/section_divider.avif")})`,
+} as CSSProperties;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // `data-scroll-behavior="smooth"`: Next 16 sets `scroll-behavior: auto` while it navigates, so a new
@@ -92,6 +100,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       data-scroll-behavior="smooth"
       className={`${display.variable} ${sans.variable} ${mono.variable} h-full antialiased`}
+      style={ART_BACKGROUNDS}
     >
       <body className="min-h-full">
         {/* Keyboard users jump past the header straight to <main id="main">,

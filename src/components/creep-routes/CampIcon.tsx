@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { art } from "@/lib/art.mjs";
 
 const ICON_DIR: Record<"creep" | "item", string> = { creep: "creeps", item: "items" };
 
@@ -70,7 +71,7 @@ export function CampIcon({
     // eslint-disable-next-line @next/next/no-img-element
     <img
       ref={ref}
-      src={`/wc3-icons/${ICON_DIR[kind]}/${iconKey}.png`}
+      src={art(`/wc3-icons/${ICON_DIR[kind]}/${iconKey}.png`)}
       alt=""
       title={title}
       width={size}
