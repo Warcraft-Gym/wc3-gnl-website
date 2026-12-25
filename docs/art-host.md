@@ -27,7 +27,7 @@ To move one more plain file, wrap its path: `src={art("/flags/de.svg")}`. With t
 ## How the two copies stay in step
 
 1. `public/` on `main` is the source of truth. The art host holds a copy of the whole folder.
-2. The `Deploy art to Cloudflare` workflow (`.github/workflows/deploy-art.yml`) uploads the folder after every push to `main` that changes `public/`, `cloudflare/art/` or the workflow file. It can also be started by hand from the Actions tab.
+2. The `Deploy art to Cloudflare` workflow (`.github/workflows/deploy-art.yml`) uploads the folder after every push to `main` that changes `public/`, `cloudflare/art/` or the workflow file. It can also be started by hand from the Actions tab. It always uploads `main`: a run started from another branch does nothing, and a re-run of an old run uploads the newest `main`.
 3. A new file that is not uploaded yet: the art host answers with a redirect to `https://warcraft-gym.com/<same path>`, and the browser loads the site's copy. So the site deploy and the upload can finish in either order.
 4. A file changed in place: the art host serves the old bytes until the upload finishes. Browsers also keep art for a week (a day for `maps/` and `team-logos/`), on either host. Give a changed picture a new file name when the change must show at once.
 5. A deleted file: the next upload removes it from the art host. A request for it then redirects to the site, which answers 404.
@@ -42,12 +42,13 @@ The workflow uploads with a Cloudflare account API token. There is one token and
 | Where | Name |
 | --- | --- |
 | Cloudflare, Wc3gym account, Manage Account, Account API Tokens | `wc3-gnl-website art deploy` |
-| This repository, Settings, Secrets and variables, Actions, Repository secrets | `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID` (the account id) |
+| This repository, Settings, Environments, `art-host`, Environment secrets | `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID` (the account id) |
 
 - Give the token one permission, Workers Scripts edit, and nothing else.
-- Keep it in this repository's secrets only. It does not go on Vercel: the site build does not use it.
+- Keep the two secrets in the `art-host` environment, not in the repository secrets, and keep that environment limited to the `main` branch. The workflow's deploy job names the environment.
+- The token does not go on Vercel: the site build does not use it.
 - Do not reuse a token from another repository here.
-- To replace it: roll the token in Cloudflare, run `gh secret set CLOUDFLARE_API_TOKEN -R Warcraft-Gym/wc3-gnl-website` and paste the new value at the prompt, then start the workflow by hand.
+- To replace it: roll the token in Cloudflare, run `gh secret set CLOUDFLARE_API_TOKEN --env art-host -R Warcraft-Gym/wc3-gnl-website` and paste the new value at the prompt, then start the workflow by hand.
 
 `pnpm art:deploy` does the same upload from a checkout. It uploads the files of that checkout as they are, so run it only from a clean checkout of the newest `main`. It reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the environment.
 
