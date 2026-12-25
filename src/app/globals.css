@@ -168,7 +168,8 @@
      reliably, so there it tiles vertically at full width instead. */
   body {
     background-color: var(--wg-bg);
-    background-image: url("/keyart/leather_bg.webp");
+    /* --art-leather and --art-rivets come from the root layout, on the art host (src/lib/art.mjs) */
+    background-image: var(--art-leather, url("/keyart/leather_bg.webp"));
     background-size: cover;
     background-position: center top;
     background-attachment: fixed;
@@ -333,7 +334,7 @@
      tiled horizontally for wider viewports) */
   .rivets {
     height: 22px;
-    background: url("/keyart/section_divider.avif") center top / auto 100% repeat-x;
+    background: var(--art-rivets, url("/keyart/section_divider.avif")) center top / auto 100% repeat-x;
   }
 
   /* Full-bleed painted atmosphere. Drop a real key-art image on top by

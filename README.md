@@ -97,6 +97,7 @@ Vercel (this app, Next.js)
 | `SANITY_API_WRITE_TOKEN` | Editor-scoped token, server-only; lets the submit form create drafts (build orders and creep routes both reuse this one token — no separate creep-routes credential). |
 | `SANITY_REVALIDATE_SECRET` | Shared secret for the Sanity webhook that hits `/api/revalidate`. |
 | `NEXT_PUBLIC_SITE_URL` | Override for the canonical origin (staging). Otherwise the origin is the project's production host on Vercel (`VERCEL_PROJECT_PRODUCTION_URL`, the custom domain once one is attached), falling back to `https://warcraft-gym.com`. Share cards and canonicals use it, so it must be a host that answers. |
+| `NEXT_PUBLIC_ART_ORIGIN` | Production only. The host of the Cloudflare copy of `public/` (`https://wc3-gym-art.wc3gym.workers.dev`): flags, race icons, game icons and the page textures load from there, where requests are free, instead of counting as Vercel CDN requests. Unset, they load from the site. Set it only once that host serves the files. See [`docs/art-host.md`](docs/art-host.md). |
 | `NEXT_PUBLIC_GA_ID` | Overrides the GA4 measurement id, for a staging property. The Gym's own id is a publishable default in `src/lib/analytics.ts` — it is in the page source of every page, so it is not a secret. Set it to an empty string to switch Google Analytics off. |
 | `NEXT_PUBLIC_GA_COOKIES` | `true` lets GA use cookies. **Leave unset.** GA runs in Consent Mode with storage denied, so it sets no cookies and needs no consent banner, which is what the privacy page says. Only turn it on together with a consent banner and a privacy-page update. |
 
@@ -159,6 +160,13 @@ above. Preview deployments work on fixtures with no secrets configured. In
 Vercel, set `warcraft-gym.com` as the production domain with `www` redirecting
 to the apex, and add the Sanity webhook described in
 [`docs/build-orders.md`](docs/build-orders.md) so edits appear instantly.
+
+Production can load its plain art files (flags, race and game icons, the page
+textures) from a Cloudflare copy of `public/` instead of from Vercel. The
+`Deploy art to Cloudflare` workflow uploads that copy on every push to `main`
+that touches `public/`. [`docs/art-host.md`](docs/art-host.md) has the rules
+that keep the two copies in step, the workflow's token, and how to switch the
+art host on, check it and switch it off.
 
 ---
 

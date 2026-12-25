@@ -1,5 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- tiny static SVGs, no optimisation needed */
 
+import { art } from "@/lib/art.mjs";
+
 /** Country codes that have a flag file in public/flags (flag-icons, MIT).
  *  ISO 3166-1 alpha-2 plus the GB nations. */
 const SUBDIVISIONS = new Set(["GB-SCT", "GB-ENG", "GB-WLS", "GB-NIR"]);
@@ -16,7 +18,7 @@ export function Flag({ code, className, size = 16 }: { code?: string; className?
   if (!/^[A-Z]{2}(-[A-Z]{3})?$/.test(key)) return <span className={className}>{full}</span>;
   return (
     <img
-      src={`/flags/${key.toLowerCase()}.svg`}
+      src={art(`/flags/${key.toLowerCase()}.svg`)}
       alt={key}
       title={key}
       width={size}

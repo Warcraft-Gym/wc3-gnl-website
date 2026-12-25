@@ -2,6 +2,7 @@ import { memo, useMemo } from "react";
 import type { CreepMap, Place, RouteStop } from "@/lib/creep-routes/types";
 import { cn } from "@/lib/utils";
 import { gameIconSrc } from "@/lib/builds/icons";
+import { art } from "@/lib/art.mjs";
 import { LABEL_SIZE, OUTLINE, STOP_RADIUS, WAYPOINT_RADIUS, UNIT_ICON, cornerMark, heroOffMark, labelFit, legOffsets, nodeCentre, nodeTrim, offsetLeg } from "@/lib/creep-routes/map-marks.mjs";
 import { isWaypoint, placePoint } from "@/lib/creep-routes/place.mjs";
 import { hiddenBadgeKeys } from "@/lib/creep-routes/stop-numbers.mjs";
@@ -348,7 +349,7 @@ function Nodes({
                 </text>
               )}
               {attack ? <SwordsGlyph cx={corner.x} cy={corner.y} /> : null}
-              {unitIcon ? <image data-unit-icon href={gameIconSrc(unitIcon)} x={unitAt.x - UNIT_ICON / 2} y={unitAt.y - UNIT_ICON / 2} width={UNIT_ICON} height={UNIT_ICON} /> : null}
+              {unitIcon ? <image data-unit-icon href={art(gameIconSrc(unitIcon))} x={unitAt.x - UNIT_ICON / 2} y={unitAt.y - UNIT_ICON / 2} width={UNIT_ICON} height={UNIT_ICON} /> : null}
             </g>
           </g>
         );

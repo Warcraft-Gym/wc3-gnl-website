@@ -1,0 +1,40 @@
+name: Deploy art to Cloudflare
+
+# Uploads public/ of main to the wc3-gym-art Worker (cloudflare/art/), the host production loads its plain art files from.
+on:
+  push:
+    branches: [main]
+    paths: ['public/**', 'cloudflare/art/**', '.github/workflows/deploy-art.yml']
+  workflow_dispatch:
+
+# Two deploys never race: the later one waits and then uploads the newer public/.
+concurrency:
+  group: deploy-art
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    # A run started from another branch does nothing: the art host only holds main.
+    if: github.repository == 'Warcraft-Gym/wc3-gnl-website' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The art-host environment holds the two Cloudflare secrets and accepts runs from main only.
+    environment: art-host
+    steps:
+      # ref: main makes a re-run of an old run upload the newest main, not that run's commit.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The script runs a pinned npx wrangler, so no install step is needed.
+      - run: npm run art:deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

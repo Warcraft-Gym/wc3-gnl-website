@@ -74,7 +74,8 @@ const nextConfig: NextConfig = {
   async headers() {
     const rule = (dir: string, value: string) => ({
       source: `/${dir}/:path*`,
-      headers: [{ key: "Cache-Control", value }],
+      // CORS lets a CSS mask follow the art host's redirect here (cloudflare/art/worker.js)
+      headers: [{ key: "Cache-Control", value }, { key: "Access-Control-Allow-Origin", value: "*" }],
     });
     return [
       ...STATIC_ART.map((dir) => rule(dir, ART_CACHE)),

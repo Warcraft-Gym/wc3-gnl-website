@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { getGameIcon, gameIconSrc } from "@/lib/builds/icons";
+import { art } from "@/lib/art.mjs";
 import { cn } from "@/lib/utils";
 
 /** A WC3 unit/building icon from the manifest. Falls back to a lettered chip
@@ -53,7 +54,7 @@ export function GameIcon({
     // eslint-disable-next-line @next/next/no-img-element
     <img
       ref={ref}
-      src={gameIconSrc(icon.key)}
+      src={art(gameIconSrc(icon.key))}
       alt=""
       title={icon.title}
       width={size}
