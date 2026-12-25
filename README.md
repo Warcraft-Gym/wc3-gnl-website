@@ -164,8 +164,10 @@ to the apex, and add the Sanity webhook described in
 The `Deploy art to Cloudflare` workflow uploads `public/` to the `wc3-gym-art`
 Worker (`cloudflare/art/`) on every push to `main` that touches it, with the
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets;
-`pnpm art:deploy` does the same by hand. A file the Worker does not have yet
-redirects to the site's own copy, so the two deploys may land in either order.
+`pnpm art:deploy` does the same by hand. The token is a Cloudflare account API
+token made for this workflow alone, with the Workers Scripts edit permission and
+nothing else. A file the Worker does not have yet redirects to the site's own
+copy, so the two deploys may land in either order.
 
 ---
 
