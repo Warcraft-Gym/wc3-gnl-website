@@ -42,15 +42,14 @@ The workflow uploads with a Cloudflare account API token. There is one token and
 | Where | Name |
 | --- | --- |
 | Cloudflare, Wc3gym account, Manage Account, Account API Tokens | `wc3-gnl-website art deploy` |
-| This repository, Settings, Secrets and variables, Actions, Repository secrets | `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID` (the account id, not a secret) |
+| This repository, Settings, Secrets and variables, Actions, Repository secrets | `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID` (the account id) |
 
-- The token has one permission: Workers Scripts edit. It cannot read or write R2 buckets or KV stores.
-- Cloudflare cannot limit a token to one Worker, so this token can change every Worker in the account.
-- The token is not on Vercel. The site build does not use it.
-- Do not reuse a token from another repository here, and do not add permissions to this one.
+- Give the token one permission, Workers Scripts edit, and nothing else.
+- Keep it in this repository's secrets only. It does not go on Vercel: the site build does not use it.
+- Do not reuse a token from another repository here.
 - To replace it: roll the token in Cloudflare, run `gh secret set CLOUDFLARE_API_TOKEN -R Warcraft-Gym/wc3-gnl-website` and paste the new value at the prompt, then start the workflow by hand.
 
-`pnpm art:deploy` does the same upload from a checkout. It reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the environment.
+`pnpm art:deploy` does the same upload from a checkout. It uploads the files of that checkout as they are, so run it only from a clean checkout of the newest `main`. It reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the environment.
 
 ## Switch it on or off
 
@@ -72,7 +71,21 @@ curl -sI https://wc3-gym-art.wc3gym.workers.dev/flags/no-such.svg     # 302 to h
 
 The site does not: Vercel answers `curl` and other scripts with a 429 challenge. Check the site in a browser. Open `/gnl/teams`, one build order and one creep route with the network panel open. With the variable on, the flags, race icons, game icons and the two textures come from the art host, and no request fails.
 
+## Why Workers static assets and not R2
+
+Decided 2026-12-23. The goal is fewer Vercel CDN requests at no cost. R2 cannot serve public files for this domain while the domain's DNS is on Vercel. The quotes are from Cloudflare's and Vercel's docs, read on 2026-12-25.
+
+- **R2 on a custom domain needs the DNS zone on Cloudflare.** "The domain being used must have been added as a zone in the same account as the R2 bucket." ([R2 public buckets](https://developers.cloudflare.com/r2/buckets/public-buckets/)) `warcraft-gym.com` uses Vercel's nameservers. Keeping the DNS elsewhere needs a partial setup, which is "only available to customers on a Business or Enterprise plan" ([partial setup](https://developers.cloudflare.com/dns/zone-setups/partial-setup/)).
+- **R2 on its `r2.dev` address is not for production.** "This endpoint is intended for non-production traffic." It is rate-limited, and caching is not available on it ([R2 public buckets](https://developers.cloudflare.com/r2/buckets/public-buckets/), [R2 limits](https://developers.cloudflare.com/r2/platform/limits/)).
+- **A Worker that reads from R2 has a hard daily cap.** Every request would run Worker code. "Accounts on the Workers Free plan have a daily request limit of 100,000 requests", and past it "Cloudflare returns Error 1027" ([Workers limits](https://developers.cloudflare.com/workers/platform/limits/)). The limit belongs to the account, which runs other Workers too.
+- **Workers static assets are free, have no cap and need no DNS change.** "Requests to static assets are free and unlimited." ([Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/)) A matching file is served "without invoking Worker code" ([static assets](https://developers.cloudflare.com/workers/static-assets/)), so the cap above counts only the redirect for a missing file. The Free limits are 20,000 files and 25 MiB a file ([Workers limits](https://developers.cloudflare.com/workers/platform/limits/)).
+
+Price is not the difference: R2's free tier would also cover these files ([R2 pricing](https://developers.cloudflare.com/r2/pricing/)). The difference is how the files can be served.
+
+Moving the DNS to Cloudflare would allow a host name under `warcraft-gym.com` for the art host, and R2 for uploaded files such as team logos. The site would stay on Vercel: "If you only need Cloudflare for DNS, add your domain to Vercel and use the records shown in Settings > Domains." ([Vercel, reverse proxy](https://vercel.com/docs/security/reverse-proxy)) The move changes the nameservers of the whole domain, so every record of the zone must be made again. After it, the art host changes with one variable.
+
 ## Limits
 
-- A visitor whose network blocks `workers.dev` addresses gets no flags, icons or textures while the variable is on. Pages still work. How many visitors this affects is not measured. A host name under `warcraft-gym.com` would need the DNS zone on Cloudflare; the zone is on Vercel.
+- The art host is a `workers.dev` address. Cloudflare says: "It's recommended to run production Workers on a Workers route or custom domain, rather than on your `workers.dev` subdomain." ([workers.dev](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/)) A custom domain needs "An active Cloudflare zone" ([custom domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)). The `workers.dev` address is accepted because these files are decoration: if the host fails, pages still work, and one variable switches it off.
+- A visitor whose network blocks `workers.dev` addresses gets no flags, icons or textures while the variable is on. Pages still work. How many visitors this affects is not measured.
 - The redirect for a missing file always points at `https://warcraft-gym.com`, whatever site asked.
